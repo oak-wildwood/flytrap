@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { loadSchema } from './schema.js';
 import { renderNothingToReview, renderTooLarge, renderUnknownModel } from './render.js';
-import { parseModelOverride } from './model.js';
+import { parseModelOverride, resolveModel } from './model.js';
 
 const SKILL_URL = new URL('../skills/flytrap-review/SKILL.md', import.meta.url);
 
@@ -124,7 +124,7 @@ export async function prepare({
       await api.createComment(number, renderUnknownModel({ name: override.name }));
       return stopAfterReaction(`"${override.name}" is not a model Flytrap can run`, reaction);
     }
-    const model = override?.model ?? defaultModel;
+    const model = override?.model ?? resolveModel(defaultModel);
 
     const rawDiff = await api.getDiff(number);
     // The diff endpoint only serves the PR's current head, so check it's still the head we read:
