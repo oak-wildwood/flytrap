@@ -27,7 +27,7 @@ What covers it is in `claude-code-action`, not here. Before the model starts on 
 comment-triggered runs included, it replaces `.claude/`, `.mcp.json`, `.claude.json`, `CLAUDE.md`,
 `CLAUDE.local.md`, `AGENTS.md`, `.gitmodules`, `.ripgreprc` and `.husky/` at the repository root
 with the default branch's copies, and it turns git hooks off when the PR's author has no write
-access. This was read from its source at 1.0.291, not seen in a run. Its guide says the swap does
+access. This was read from its source (`main` at `d305b0f`, December 2026), not seen in a run. Its guide says the swap does
 not cover symbolic links or files that those configs name. A subdirectory checkout passed with
 `--add-dir`, which the guide recommends, would stop depending on that swap; it is not done yet.
 
