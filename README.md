@@ -100,6 +100,21 @@ secrets: the PR's head commit is checked out by SHA through the base repository,
 runs without needing access to the fork, and nothing in the checkout is ever executed — the model
 can only read files, with `Read`, `Glob` and `Grep`.
 
+`claude-code-action` itself skips fork pull requests by default since its 1.0.288 release, and
+Flytrap turns that back on for its own call
+([ADR 0006](docs/adr/0006-fork-prs-are-reviewed.md)). Flytrap 1.1.1 and earlier don't, so on those
+versions `@flytrap` on a fork pull request ends in 😕 and a failed job with "no structured
+output"; move to a later release to get fork Reviews back. If you pass your own `github_token`, it
+needs `pull-requests: read` at least, or `claude-code-action` can't tell where the pull request
+comes from and fails the run.
+
+On every pull request, `claude-code-action` replaces the agent configuration at the root of the
+checkout with your default branch's copy before the model starts, so a pull request can't bring
+its own. That includes the root `AGENTS.md` and `CLAUDE.md`, which are the Conventions a Review
+checks against: a pull request that edits them is reviewed against the rules as they are on your
+default branch, not as it proposes them. Ones in subdirectories are read as the pull request has
+them.
+
 Lockfiles, build output, minified files, other generated paths and anything your default branch's
 `.gitattributes` marks `linguist-generated` are dropped from the diff before review; the `exclude`
 input adds your own patterns on top. Excluded files are still listed for the model, which reviews

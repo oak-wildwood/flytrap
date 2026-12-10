@@ -66,6 +66,9 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # Without it the action tries to mint an OIDC token, which needs id-token: write.
           github_token: ${{ github.token }}
+          # No pull request here, so this changes nothing; it is set to keep the call the same as
+          # action.yml's.
+          allow_fork_prs: 'true'
           prompt: ${{ steps.prepare.outputs.prompt }}
           claude_args: |
             --model ${{ inputs.model }}

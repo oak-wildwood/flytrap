@@ -56,3 +56,9 @@ test('the eval workflow passes the same Adapter inputs as action.yml', () => {
   assert.deepEqual(adapterInputs(read('.github/workflows/flytrap-eval.yml')), expected);
   assert.ok(expected.includes('github_token'), 'without it claude-code-action wants an OIDC token');
 });
+
+// Without it claude-code-action skips fork pull requests with a green step and no structured
+// output, and nothing else here would fail (ADR 0006).
+test('the Adapter call keeps fork pull requests reviewed', () => {
+  assert.match(read('action.yml'), /^\s*allow_fork_prs: 'true'\s*$/m);
+});

@@ -7,11 +7,13 @@ import { bySeverity, renderInline, renderSummary } from './render.js';
 // to post: a Review that produced no JSON must not look like a pass (ADR 0003).
 export function parseFindings(raw) {
   if (!raw || !raw.trim()) {
-    // claude-code-action can also skip itself (a workflow that doesn't match the default
-    // branch's copy) and still report success; that lands here too.
+    // claude-code-action can also skip itself and still report success; that lands here too. It
+    // does so when the workflow doesn't match the default branch's copy, and on a fork pull
+    // request unless `allow_fork_prs` is set (ADR 0006).
     throw new Error(
       'the Harness returned no structured output, so there is no Review to post. ' +
-      'It may have given up, hit a permission denial, or skipped itself',
+      'It may have given up, hit a permission denial, or skipped itself; ' +
+      'the "Review with Claude" step\'s log says which',
     );
   }
   let review;
