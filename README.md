@@ -75,13 +75,16 @@ one Review on a different model:
 `sonnet`, `opus`, `fable` and `haiku` mean the newest of each family Flytrap lists, and a version
 such as `sonnet5.5` or `haiku 4.5` (or a full model ID) picks one exactly. Case, spaces and dashes
 don't matter. A quoted reply or code block that shows the syntax is ignored. The Review ends with
-the model that ran it, as a full model ID.
+the model that ran it: a full model ID for any listed name.
 
 The `model` input reads the same names, so `model: haiku` and `@flytrap use haiku` run the same
 model. A release moves a family name to that family's newest model when one comes out, which can
-change what a Review costs and how long it takes. To stay on one model across releases, name its
-version (`model: opus5.5`) or give its full ID. An older version stays listed for as long as it is
-still served, and a version that has been removed gets a comment saying so instead of a Review.
+change what a Review costs and how long it takes. To stay on one model across releases, give its
+full ID in the workflow (`model: claude-opus-5-5`); a comment can name a version (`use opus5.5`).
+An older version stays listed for as long as it is still served. Once it is removed, a comment
+that asks for it gets a reply naming the ones that work. A `model` input that isn't listed is
+passed to the Adapter as written, so a full ID keeps working there for as long as the model is
+served, and the Review then ends with the value as you wrote it.
 
 Only listed models work (see [`src/model.js`](src/model.js)); anything else, such as
 `@flytrap use gpt4`, gets a comment naming the ones that do, and no model call. See
