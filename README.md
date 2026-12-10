@@ -99,6 +99,13 @@ output"; move to a later release to get fork Reviews back. If you pass your own 
 needs `pull-requests: read` at least, or `claude-code-action` can't tell where the pull request
 comes from and fails the run.
 
+On every pull request, `claude-code-action` replaces the agent configuration at the root of the
+checkout with your default branch's copy before the model starts, so a pull request can't bring
+its own. That includes the root `AGENTS.md` and `CLAUDE.md`, which are the Conventions a Review
+checks against: a pull request that edits them is reviewed against the rules as they are on your
+default branch, not as it proposes them. Ones in subdirectories are read as the pull request has
+them.
+
 Lockfiles, build output, minified files, other generated paths and anything your default branch's
 `.gitattributes` marks `linguist-generated` are dropped from the diff before review; the `exclude`
 input adds your own patterns on top. Excluded files are still listed for the model, which reviews

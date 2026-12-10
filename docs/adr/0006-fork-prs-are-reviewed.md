@@ -21,8 +21,19 @@ this before doing so.
 workspace root before the action runs, and Flytrap does exactly that so the model can read the
 changed files. That was already so before the skip existed, and it applies to a same-repository
 branch from any contributor as much as to a fork. It is the weakest part of this decision: the
-checkout can put the PR's own agent configuration where the Harness looks for it, and how much of
-that `claude-code-action` replaces with the base branch's copy has not been checked here.
+checkout puts the PR's own agent configuration where the Harness looks for it.
+
+What covers it is in `claude-code-action`, not here. Before the model starts on any pull request,
+comment-triggered runs included, it replaces `.claude/`, `.mcp.json`, `.claude.json`, `CLAUDE.md`,
+`CLAUDE.local.md`, `AGENTS.md`, `.gitmodules`, `.ripgreprc` and `.husky/` at the repository root
+with the default branch's copies, and it turns git hooks off when the PR's author has no write
+access. This was read from its source at 1.0.291, not seen in a run. Its guide says the swap does
+not cover symbolic links or files that those configs name. A subdirectory checkout passed with
+`--add-dir`, which the guide recommends, would stop depending on that swap; it is not done yet.
+
+One consequence shows up in Reviews: the root `AGENTS.md` and `CLAUDE.md` that the model reads as
+Conventions are the default branch's, so a PR that edits them is reviewed against the rules as
+they were. Ones in subdirectories are not swapped and are read as the PR has them.
 
 **Considered:** leaving the default and documenting that fork PRs aren't reviewed. It is the safest
 setting, but it drops a documented feature for every adopter and leaves a maintainer's `@flytrap`
