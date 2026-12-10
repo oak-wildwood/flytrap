@@ -12,8 +12,9 @@ The head commit is checked out without credentials, and nothing in it is install
 Flytrap never asks the model to push, so the `pr-N` branch that `claude-code-action` warns about is
 never created.
 
-This rests on those three holding. Giving the model a tool that runs or writes anything, or
-loosening the permission check, takes away the reason fork PRs are safe to review, so reconsider
+This rests on all four holding: the write-access check, the read-only tools, a checkout that holds
+no credentials and is never run, and a model that is never asked to push. Changing any one of them
+takes away the reason fork PRs are safe to review, so reconsider
 this before doing either.
 
 `claude-code-action`'s security guide also advises against checking out an untrusted head into the
