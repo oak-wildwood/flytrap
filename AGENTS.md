@@ -24,7 +24,9 @@ they have to do, if anything. The PR title is all that reaches the release notes
 - Never remove or rename an input in `action.yml`, or change what an existing value means, in a 1.x
   release. Adopters' workflow files name those inputs, and GitHub only warns about an unknown one,
   so their setting is dropped without an error. Add a new input beside the old one, or save it for
-  a major version.
+  a major version. The one exception is a model family name (`sonnet`, `opus`, `fable`, `haiku`):
+  it means the newest listed model of that family and is meant to move when one is added
+  (ADR 0005).
 
 ## Invariants that are easy to break by accident
 
