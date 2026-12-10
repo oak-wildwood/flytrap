@@ -4,13 +4,16 @@
 // so it is never passed through: a name only counts if it is in this list, and what reaches the
 // Adapter is the model ID from the list (ADR 0005). Adding a model is one line here.
 //
-// A bare family name ("sonnet") means the newest model of that family listed here, so bump it
-// when a new one is added.
+// A bare family name ("sonnet") means the newest model of that family listed here, so move it
+// to the new entry when one is added. The older entry can stay, under its version only, for as
+// long as the model is still served.
 export const MODELS = {
-  'claude-fable-5-1': ['fable', 'fable5.1'],
+  'claude-fable-5-2': ['fable', 'fable5.2'],
+  'claude-fable-5-1': ['fable5.1'],
   'claude-opus-5-5': ['opus', 'opus5.5'],
   'claude-sonnet-5-5': ['sonnet', 'sonnet5.5'],
-  'claude-haiku-4-5-20251001': ['haiku', 'haiku4.5'],
+  'claude-haiku-5-5': ['haiku', 'haiku5.5'],
+  'claude-haiku-4-5-20251001': ['haiku4.5'],
 };
 
 // "Sonnet 5.5", "sonnet5.5" and "sonnet-5-5" are the same request.
@@ -43,6 +46,18 @@ export function parseModelOverride(body) {
   if (!match) return null;
   const name = match[1].replace(/[.-]+$/, '');
   return { name, model: BY_NAME.get(normalize(name)) ?? null };
+}
+
+/**
+ * The workflow's `model` input, as the model that will run. A listed name becomes its model ID,
+ * so `model: haiku` and `@flytrap use haiku` run the same model, and the Review's footer names
+ * it. Anything else is passed through unchanged: the input is the workflow author's own text,
+ * not a commenter's, so it may name a model this list doesn't have.
+ * @param {string} name
+ * @returns {string}
+ */
+export function resolveModel(name) {
+  return BY_NAME.get(normalize(name)) ?? name;
 }
 
 // The names to show a commenter who asked for one that isn't listed.

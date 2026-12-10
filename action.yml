@@ -14,7 +14,9 @@ inputs:
   model:
     description: >
       Model the Claude Adapter runs, unless the comment picks one with "@flytrap use <name>"
-      (sonnet, opus, fable, haiku, or a version such as sonnet5.5).
+      (sonnet, opus, fable, haiku, or a version such as sonnet5.5). A family name means that
+      family's newest listed model, here and in a comment; any other value is passed to the
+      Adapter as written.
     required: false
     default: opus
   github_token:

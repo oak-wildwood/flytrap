@@ -55,7 +55,7 @@ what changed.
 | --- | --- | --- | --- |
 | `claude_code_oauth_token` | One of this or `anthropic_api_key` | — | Claude Code OAuth token for the Claude Adapter |
 | `anthropic_api_key` | One of this or `claude_code_oauth_token` | — | Anthropic API key for the Claude Adapter |
-| `model` | No | `opus` | Model the Claude Adapter runs, unless a comment picks one (see below) |
+| `model` | No | `opus` | Model the Claude Adapter runs, unless a comment picks one: a name from the list below, or any model ID |
 | `github_token` | No | `${{ github.token }}` | Token Flytrap's own steps use to read the PR and post the Review |
 | `exclude` | No | — | Extra glob patterns, one per line, dropped from the diff on top of the defaults |
 | `max_diff_size` | No | `100000` | Characters of diff, after excludes, over which Flytrap posts a "too large" comment instead of reviewing |
@@ -75,7 +75,13 @@ one Review on a different model:
 `sonnet`, `opus`, `fable` and `haiku` mean the newest of each family Flytrap lists, and a version
 such as `sonnet5.5` or `haiku 4.5` (or a full model ID) picks one exactly. Case, spaces and dashes
 don't matter. A quoted reply or code block that shows the syntax is ignored. The Review ends with
-the model that ran it, as configured (`opus` for the default, a full ID for an override).
+the model that ran it, as a full model ID.
+
+The `model` input reads the same names, so `model: haiku` and `@flytrap use haiku` run the same
+model. A release moves a family name to that family's newest model when one comes out, which can
+change what a Review costs and how long it takes. To stay on one model across releases, name its
+version (`model: opus5.5`) or give its full ID. An older version stays listed for as long as it is
+still served, and a version that has been removed gets a comment saying so instead of a Review.
 
 Only listed models work (see [`src/model.js`](src/model.js)); anything else, such as
 `@flytrap use gpt4`, gets a comment naming the ones that do, and no model call. See
