@@ -94,6 +94,9 @@ runs:
         claude_code_oauth_token: ${{ inputs.claude_code_oauth_token }}
         anthropic_api_key: ${{ inputs.anthropic_api_key }}
         github_token: ${{ inputs.github_token }}
+        # claude-code-action skips fork pull requests unless told otherwise, and a skip is a green
+        # step with no structured_output. Flytrap's own permission check has already run (ADR 0006).
+        allow_fork_prs: 'true'
         prompt: ${{ steps.prepare.outputs.prompt }}
         claude_args: |
           --model ${{ steps.prepare.outputs.model }}
