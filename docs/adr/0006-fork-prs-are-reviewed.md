@@ -15,7 +15,7 @@ never created.
 This rests on all four holding: the write-access check, the read-only tools, a checkout that holds
 no credentials and is never run, and a model that is never asked to push. Changing any one of them
 takes away the reason fork PRs are safe to review, so reconsider
-this before doing either.
+this before doing so.
 
 `claude-code-action`'s security guide also advises against checking out an untrusted head into the
 workspace root before the action runs, and Flytrap does exactly that so the model can read the
