@@ -125,6 +125,8 @@ export function scoreDir(dir) {
   });
 }
 
+// The report for a directory, as the CLI prints it. The CLI scores and renders in two steps so
+// --strict can look at the results; this keeps the one-call form for the end-to-end test.
 export function buildReport(dir) {
   return renderReport(scoreDir(dir));
 }

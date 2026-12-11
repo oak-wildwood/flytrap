@@ -118,11 +118,14 @@ jobs:
           path: eval-results
           merge-multiple: true
       - name: Build the eval report
+        id: report
         run: node bin/flytrap.js eval-report --dir eval-results --strict
 
-      # One open issue at a time: a second failure while it's open adds a comment instead.
+      # Only for the report's own failure, which is what the issue text describes; a broken
+      # checkout or download fails the run without an issue. One open issue at a time: a second
+      # failure while it's open adds a comment instead.
       - name: Open an issue when the weekly run breaks
-        if: failure() && github.event_name == 'schedule'
+        if: failure() && steps.report.outcome == 'failure' && github.event_name == 'schedule'
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

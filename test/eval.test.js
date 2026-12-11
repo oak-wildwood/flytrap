@@ -1,8 +1,10 @@
 import { test } from 'node:test';
+import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   listFixtures, loadFixture, buildEvalPrompt, prepareFixture, scoreFixture, renderReport, buildReport, brokenFixtures,
 } from '../src/eval.js';
@@ -188,4 +190,16 @@ test('only a fixture with no usable Review counts as broken, not one with a miss
   ];
   assert.deepEqual(brokenFixtures(results), ['clean']);
   assert.deepEqual(brokenFixtures(results.slice(1)), []);
+});
+
+test('eval-report --strict exits non-zero when a fixture has no Review, and plain eval-report does not', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'flytrap-strict-'));
+  const cli = fileURLToPath(new URL('../bin/flytrap.js', import.meta.url));
+  const run = (...args) => spawnSync(process.execPath, [cli, 'eval-report', '--dir', dir, ...args], {
+    encoding: 'utf8', env: { ...process.env, GITHUB_STEP_SUMMARY: '' },
+  });
+  const strict = run('--strict');
+  assert.notEqual(strict.status, 0);
+  assert.match(strict.stderr, /no usable Review/);
+  assert.equal(run().status, 0);
 });
