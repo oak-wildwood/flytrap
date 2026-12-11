@@ -7,14 +7,18 @@ name: Flytrap Rubric eval
 # It spends usage on every run, so it never runs on a pull request. Trigger it from the Actions tab
 # after a Rubric change to see whether Reviews got better or worse.
 #
-# It also runs once a week as a canary for breakage from outside this repo: a claude-code-action
+# It also runs twice a month as a canary for breakage from outside this repo: a claude-code-action
 # release, a retired model, an expired CLAUDE_CODE_OAUTH_TOKEN. The report fails (--strict) only
 # when a fixture gets no usable Review at all, not when a planted bug is missed, since misses vary
-# run to run. A failed weekly run opens an issue.
+# run to run. A failed scheduled run opens an issue.
+#
+# Twice a month rather than weekly to keep it small on a Pro plan: four short Reviews per run, on
+# the same CLAUDE_CODE_OAUTH_TOKEN and usage limits as everything else. GitHub cron has no "every
+# two weeks", so it runs on the 1st and 15th.
 
 on:
   schedule:
-    - cron: '17 14 * * 1' # Mondays 14:17 UTC
+    - cron: '17 14 1,15 * *' # the 1st and 15th, 14:17 UTC
   workflow_dispatch:
     inputs:
       model:
@@ -124,14 +128,14 @@ jobs:
       # Only for the report's own failure, which is what the issue text describes; a broken
       # checkout or download fails the run without an issue. One open issue at a time: a second
       # failure while it's open adds a comment instead.
-      - name: Open an issue when the weekly run breaks
+      - name: Open an issue when the scheduled run breaks
         if: failure() && steps.report.outcome == 'failure' && github.event_name == 'schedule'
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          title='Weekly eval: a fixture got no usable Review'
-          body="The weekly Rubric eval run got no usable Review for at least one fixture: $RUN_URL
+          title='Scheduled eval: a fixture got no usable Review'
+          body="The scheduled Rubric eval run got no usable Review for at least one fixture: $RUN_URL
 
           That usually means the Adapter broke, not the Rubric: a claude-code-action change, a retired model, or an expired CLAUDE_CODE_OAUTH_TOKEN. The \"Review with Claude\" step's log for the failing fixture says which. Reviews on pull requests are probably failing the same way."
           existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')

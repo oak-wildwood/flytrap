@@ -127,7 +127,7 @@ export function scoreDir(dir) {
 
 // The fixtures whose run produced no usable Review. A missed bug is the model's judgment and varies
 // run to run; no Review at all means the Adapter itself is broken (an upstream change, an expired
-// token, a skip), which is what the weekly run is there to catch.
+// token, a skip), which is what the scheduled run is there to catch.
 export function brokenFixtures(results) {
   return results.filter((result) => result.error).map((result) => result.name);
 }
