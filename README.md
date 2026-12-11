@@ -186,6 +186,9 @@ still true, since Reviews would be failing at that moment too.
 Adopters on `@v1` (gh-repo-init's workflow template among them) only get a change when a release is
 cut, so merging to `main` alone ships nothing to them. Cut one when a change reaches what adopters
 run (`action.yml`, `src/`, the Rubric skill or the findings schema), not for docs, tests or scripts.
+A merged Dependabot bump of `anthropics/claude-code-action` counts: `action.yml` pins it to one
+commit ([ADR 0007](docs/adr/0007-claude-code-action-is-pinned.md)), so adopters keep the old one
+until the next release.
 
 1. Bump `version` in `package.json` on a `chore:` PR and merge it: a minor bump for a `feat`, a
    patch for a `fix`, a major for a breaking change.

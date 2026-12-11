@@ -76,3 +76,12 @@ test('every schedule the eval workflow compares against is one of its cron lines
   assert.ok(compared.length > 0, 'the model step should pick haiku by schedule');
   for (const schedule of compared) assert.ok(crons.includes(schedule), `${schedule} is not a cron line`);
 });
+
+// One pinned commit for both calls, never a floating tag (ADR 0007). A full SHA, so a moved tag
+// can't change what runs.
+test('both Adapter calls pin claude-code-action to the same full commit SHA', () => {
+  const pin = (yaml) => yaml.match(/uses: anthropics\/claude-code-action@(\S+)/)?.[1];
+  const action = pin(read('action.yml'));
+  assert.match(action ?? '', /^[0-9a-f]{40}$/, `action.yml pins ${action}, not a full SHA`);
+  assert.equal(pin(read('.github/workflows/flytrap-eval.yml')), action);
+});
