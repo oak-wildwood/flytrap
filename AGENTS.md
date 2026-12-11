@@ -52,7 +52,6 @@ they have to do, if anything. The PR title is all that reaches the release notes
   editing that cron line without editing the comparison silently runs every scheduled eval on
   `opus`. Change them together; `test/eval-workflow.test.js` fails if a compared string isn't one
   of the cron lines (ADR 0008).
-
 - **Every scheduled workflow is in the keep-alive list.** `.github/workflows/model-drift.yml`
   re-enables `flytrap-eval.yml`, `claude-nightly.yml` and itself monthly, because GitHub disables a
   public repository's scheduled workflows after 60 days without activity. A new scheduled workflow
