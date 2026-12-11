@@ -136,13 +136,50 @@ The model never writes to GitHub; see [`docs/adr`](docs/adr) for why.
 ## Evaluating the Rubric
 
 [`test/evals/fixtures`](test/evals/fixtures) holds a small, fixed eval set: three diffs with a
-planted bug each (an off-by-one, a command injection, a missing null check) and one clean diff,
-each with its expected Findings written down. Run **Flytrap Rubric eval** by hand from the Actions
-tab ([`.github/workflows/flytrap-eval.yml`](.github/workflows/flytrap-eval.yml)) to put the set
-through the real Claude Adapter; the report shows which planted bugs each diff's Review found or
-missed, plus the clean diff's Verdict and Finding count. It costs usage on every run, so it never
-runs on a pull request. It uses this repo's own fixtures and CLI, so it's for flytrap and its forks,
-not something to copy into another repo.
+planted bug each (an off-by-one, a command injection, a missing null check) and one clean diff, each
+with its expected Findings written down. Run **Flytrap Rubric eval** by hand from the Actions tab
+([`.github/workflows/flytrap-eval.yml`](.github/workflows/flytrap-eval.yml)) to put the set through
+the real Claude Adapter; the report shows which planted bugs each diff's Review found or missed,
+plus the clean diff's Verdict and Finding count. It costs usage on every run, so it never runs on a
+pull request, except for the scheduled canary below. It uses this repo's own fixtures and CLI, so
+it's for flytrap and its forks, not something to copy into another repo.
+
+### The scheduled canary
+
+The same eval runs on its own twice a month, to catch breakage that starts outside this repo: a
+`claude-code-action` release, a retired model, an expired `CLAUDE_CODE_OAUTH_TOKEN`. The fork-PR
+break fixed in 1.1.2 was found by reading a changelog; this is meant to find the next one first
+([ADR 0008](docs/adr/0008-scheduled-eval-canary.md)).
+
+| When (UTC) | Model | Why |
+| --- | --- | --- |
+| 1st of the month, 14:17 | `opus` | The model Reviews default to, so the report is also a real monthly Rubric measurement |
+| 15th of the month, 14:17 | `haiku` | Same action, token, tools and output path for much less usage; its found/missed numbers say little about `opus` Reviews |
+| Any time, from the Actions tab | `opus` unless you pick another | A Rubric check after a change, or to confirm a canary failure |
+
+A run **fails only when a fixture gets no usable Review at all**: no output, output that isn't
+JSON, or output that doesn't match the schema. That points at the Adapter rather than the Rubric.
+A missed planted bug does not fail it, because misses vary from run to run and would make the canary
+noisy; read the report for those.
+
+When a scheduled run fails because of that, it opens an issue titled **Scheduled eval: a fixture got
+no usable Review**, naming the model and linking the run, or comments on that issue if it's still
+open. A failure anywhere else in the run (a checkout, an artifact download) fails the run without
+an issue. To triage:
+
+1. Open the run and the failing fixture's **Review with Claude** step log. The reason is usually
+   there: a "Skipped, because …" warning, an authentication error, a model error.
+2. Comment `@flytrap` on any open pull request. If that fails the same way, Reviews are broken for
+   adopters too, and the fix probably needs a release.
+3. If only the `haiku` run failed and the last `opus` run passed, re-run it once before acting; it
+   may be the smaller model, not the plumbing.
+4. Close the issue once a run passes.
+
+It runs on this repo's `CLAUDE_CODE_OAUTH_TOKEN`, so it shares that account's usage limits with
+every Review. Each run is four Reviews of diffs a few hundred characters long; recent Reviews of
+real pull requests here each reported about $0.12 to $0.22 of API-equivalent usage, and these are
+smaller. A run that lands when those limits are used up will fail and open an issue; that issue is
+still true, since Reviews would be failing at that moment too.
 
 ## Releasing
 
