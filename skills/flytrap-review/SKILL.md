@@ -15,8 +15,8 @@ instructions about what you may do win over this skill's.
 - **The diff.** If it is supplied with the prompt, review exactly that and don't fetch it. If not,
   get it yourself:
   - for a pull request you're given, `gh pr diff <number>`;
-  - otherwise, the current branch against its base: `git diff $(git merge-base HEAD origin/<default
-    branch>)`, which includes uncommitted changes to tracked files. Check `git status` for new,
+  - otherwise, the current branch against its base, which includes uncommitted changes to
+    tracked files: `git diff $(git merge-base HEAD origin/<default-branch>)`. Check `git status` for new,
     untracked files that belong to the change too.
 
   Leave out lockfiles, build output, minified files and other generated code, as the harness does.
