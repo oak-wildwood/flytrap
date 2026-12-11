@@ -1,0 +1,82 @@
+name: Model drift and keep-alive
+
+# Two monthly chores that keep Flytrap working without anyone looking. Neither spends Claude usage.
+#
+# drift: compares src/model.js with Anthropic's model status table (scripts/model-drift.js) and,
+# when a listed model is retired or a family has a newer model, opens a claude-task
+# issue. The Nightly workflow (claude-nightly.yml) picks that up and opens the fix as a pull
+# request. A release is still needed before adopters get it.
+#
+# keep-alive: GitHub disables a public repository's scheduled workflows after 60 days with no
+# repository activity, without telling anyone, which is when the canary matters most. Enabling a
+# workflow through the API resets that counter, so this enables every scheduled workflow here,
+# itself included, once a month (ADR 0009).
+
+on:
+  schedule:
+    # The 8th, between the canary's runs on the 1st and 15th.
+    - cron: '17 14 8 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write # to enable workflows
+    steps:
+      # A workflow someone disabled by hand stays disabled: this only enables the ones that are
+      # active or were disabled for inactivity.
+      - name: Enable the scheduled workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for workflow in flytrap-eval.yml claude-nightly.yml model-drift.yml; do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow" --jq .state)
+            case "$state" in
+              active | disabled_inactivity)
+                gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/enable"
+                echo "$workflow: was $state, enabled"
+                ;;
+              *) echo "$workflow: $state, left alone" ;;
+            esac
+          done
+
+  drift:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # Fails when the page can't be fetched or no longer has the table it reads, rather than
+      # reporting no drift; GitHub emails about a failed scheduled run. `shell: bash` is what turns
+      # on pipefail: without it the step's status is tee's, and a failed check reads as up to date.
+      - name: Compare src/model.js with Anthropic's model status table
+        shell: bash
+        run: node scripts/model-drift.js | tee drift.md
+
+      # One open issue at a time: a later run rewrites its text instead of opening another, so
+      # it stays current while it waits for the Nightly.
+      - name: Open or update the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -s drift.md ]; then
+            echo 'src/model.js is up to date.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          cat drift.md >> "$GITHUB_STEP_SUMMARY"
+          title='Model list is out of date'
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue edit "$existing" --repo "$GITHUB_REPOSITORY" --body-file drift.md
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file drift.md --label claude-task
+          fi
