@@ -181,6 +181,24 @@ real pull requests here each reported about $0.12 to $0.22 of API-equivalent usa
 smaller. A run that lands when those limits are used up will fail and open an issue; that issue is
 still true, since Reviews would be failing at that moment too.
 
+### Keeping the model list and schedules current
+
+`.github/workflows/model-drift.yml` runs on the 8th of each month and spends no Claude usage. It
+does two things:
+
+- **Model drift.** `scripts/model-drift.js` compares `src/model.js` with the model status table on
+  Anthropic's [model deprecations page](https://platform.claude.com/docs/en/about-claude/model-deprecations).
+  When a listed model is deprecated, retired or missing from that table, or a family (`fable`,
+  `opus`, `sonnet`, `haiku`) has a newer active model, it opens an issue titled **Model list is out
+  of date** with the `claude-task` label, so the Nightly workflow opens the fix as a pull request.
+  A later run rewrites that issue's text while it's open instead of opening another. If the page
+  can't be fetched or no longer has the table, the run fails rather than reporting nothing.
+  Merging the fix ships nothing to adopters until a release is cut.
+- **Keep-alive.** GitHub disables a public repository's scheduled workflows after 60 days with no
+  repository activity. This enables the canary, the Nightly and itself each month, which resets
+  that counter. A workflow you disabled by hand is left alone
+  ([ADR 0009](docs/adr/0009-monthly-drift-check-and-keep-alive.md)).
+
 ## Releasing
 
 Adopters on `@v1` (gh-repo-init's workflow template among them) only get a change when a release is
