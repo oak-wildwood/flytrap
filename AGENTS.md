@@ -37,11 +37,13 @@ they have to do, if anything. The PR title is all that reaches the release notes
 - **An older model stays listed while it is still served.** Adopters pin versions such as
   `haiku4.5` in comments and in habit. Deleting the entry turns their request into a "can't run"
   comment. Take one out when Anthropic retires the model, not when a newer one arrives.
-- **`claude-code-action` is not pinned.** `action.yml` uses its floating `@v1`, so its behavior can
-  change under every adopter with no Flytrap release and no commit here. When it declines to run,
-  its step is green and `structured_output` is empty, which surfaces as "no structured output"
-  from `flytrap post-review`. If Reviews start failing with no change on this side, read its
-  release notes before reading this code.
+- **`claude-code-action` is pinned to one commit, in two places.** `action.yml` and
+  `.github/workflows/flytrap-eval.yml` name the same SHA, with the release tag in a comment, and a
+  test fails if they differ. Never go back to a floating tag such as `@v1`: its 1.0.288 release
+  stopped fork Reviews for every adopter with no change here (ADRs 0006 and 0007). Dependabot opens
+  the bump PRs. Read the release notes in each one before merging: when the action declines to
+  run, its step is still green and `structured_output` is empty, which only shows up as "no
+  structured output" from `flytrap post-review`.
 - **The two Adapter calls move together.** `action.yml` and `.github/workflows/flytrap-eval.yml`
   make the same `claude-code-action` call. A test compares them, but only their `with:` keys and
   `claude_args`; a new step around one of them is not compared.
