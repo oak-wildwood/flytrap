@@ -45,6 +45,11 @@ they have to do, if anything. The PR title is all that reaches the release notes
 - **The two Adapter calls move together.** `action.yml` and `.github/workflows/flytrap-eval.yml`
   make the same `claude-code-action` call. A test compares them, but only their `with:` keys and
   `claude_args`; a new step around one of them is not compared.
+- **The canary's model depends on its cron strings.** `.github/workflows/flytrap-eval.yml` picks
+  `haiku` when `github.event.schedule` equals the 15th's cron line, and `opus` otherwise, so
+  editing that cron line without editing the comparison silently runs every scheduled eval on
+  `opus`. Change them together; `test/eval-workflow.test.js` fails if a compared string isn't one
+  of the cron lines (ADR 0008).
 
 ## Working in this repo
 

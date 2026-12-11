@@ -17,7 +17,8 @@ name: Flytrap Rubric eval
 # two weeks", so it runs on the 1st and 15th. The 1st runs on opus, the model Reviews default to,
 # so once a month the report is also a real Rubric measurement. The 15th runs on haiku: it checks
 # the same action, token, tools and output path for much less usage, but its found/missed numbers
-# say little about opus Reviews. A manual run defaults to opus.
+# say little about opus Reviews. A manual run defaults to opus. README "The scheduled canary"
+# covers triage, and ADR 0008 the reasoning.
 
 on:
   schedule:
