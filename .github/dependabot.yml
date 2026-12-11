@@ -10,6 +10,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    # PR titles become commit subjects here, and the PR title check wants "chore: bump ...".
+    # PR titles become commit subjects here, and the PR title check wants "chore: bump ...". It
+    # also caps titles at 66 characters: a claude-code-action bump comes out at 65
+    # ("chore: bump anthropics/claude-code-action from 1.0.296 to 1.0.300"), so a longer version
+    # string means retitling that PR by hand.
     commit-message:
       prefix: chore
