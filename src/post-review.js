@@ -124,11 +124,15 @@ export function planReview({ raw, executionRaw, prNumber, diff, commitId, model,
 }
 
 // Which problem a Finding is about, computed here and never by the model: the file, the Rubric
-// category, and the code on the commented lines. Line numbers are left out, so the fingerprint
-// survives lines added or removed above it; whitespace is squeezed, so it survives re-indenting.
+// category, and the code on the commented lines with one line either side. Line numbers are left
+// out, so the fingerprint survives lines added or removed above it; whitespace is squeezed, so it
+// survives re-indenting. The neighboring lines keep a Finding on a common line such as `}` from
+// matching a thread on an identical line elsewhere in the file. When one of them changes, or
+// isn't in the diff on one run and is on the next, the Finding is posted again: a duplicate is
+// the safer mistake than a hidden Finding.
 function fingerprint(f, end, lines) {
   const code = [];
-  for (let n = f.line; n <= end; n++) code.push((lines?.get(n) ?? '').replace(/\s+/g, ' ').trim());
+  for (let n = f.line - 1; n <= end + 1; n++) code.push((lines?.get(n) ?? '').replace(/\s+/g, ' ').trim());
   return createHash('sha256').update(JSON.stringify([f.file, f.category, code])).digest('hex').slice(0, 16);
 }
 

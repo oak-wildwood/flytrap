@@ -418,6 +418,15 @@ test('a Finding whose line shifted still matches its thread', () => {
   assert.match(review.body.body, /^1 already has an open thread/m);
 });
 
+test('a thread on an identical line elsewhere in the file does not hide a Finding', () => {
+  // Lines 3 and 24 of src/math.js are both `}`; their neighboring lines tell them apart.
+  const brace = (line) => finding({ file: 'src/math.js', line, title: 'A closing brace' });
+  const [first] = rerun([brace(3)], { earlier: { reviews: [], threads: [] } });
+  const earlier = { reviews: [], threads: [{ isResolved: false, viewerDidAuthor: true, body: first.body.comments[0].body }] };
+  assert.equal(rerun([brace(3)], { earlier })[0].body.comments.length, 0);
+  assert.equal(rerun([brace(24)], { earlier })[0].body.comments.length, 1);
+});
+
 test('a Finding of another category on the same line is still posted', () => {
   const [review] = rerun([{ ...SUBTRACTS, category: 'testing' }]);
   assert.equal(review.body.comments.length, 1);

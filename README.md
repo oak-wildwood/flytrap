@@ -79,8 +79,9 @@ input applies.
 Push fixes and comment `@flytrap` again to see where things stand. The new Review collapses
 earlier Flytrap summaries as outdated, and doesn't repeat a Finding that already has an open
 Flytrap thread; its summary counts those instead. Each inline comment carries a hidden fingerprint
-of its Finding (the file, the Rubric category and the code on the commented lines, not the line
-number), so a thread still matches when lines above it are added or removed. Resolving a thread
+of its Finding (the file, the Rubric category and the code on the commented lines with one line
+either side, not the line number), so a thread still matches when lines above it are added or
+removed. If the code right around a Finding changes, the Finding counts as new and is posted again. Resolving a thread
 doesn't hide its Finding: if the problem is still there, the next Review posts it again.
 
 ### Write-access and fork-PR behavior
