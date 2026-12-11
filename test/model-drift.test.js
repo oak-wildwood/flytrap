@@ -46,7 +46,7 @@ test("today's model list has no drift against today's page", () => {
   assert.equal(renderReport([], 'https://example.test/page.md'), '');
 });
 
-test('a retired, deprecated or unlisted model is reported', () => {
+test('a retired or unlisted model is reported, a deprecated one is not', () => {
   const models = {
     ...MODELS,
     'claude-sonnet-4-5-20250929': ['sonnet4.5'],
@@ -55,9 +55,9 @@ test('a retired, deprecated or unlisted model is reported', () => {
   };
   const drift = Object.fromEntries(findDrift(models, page).map(({ id, problem }) => [id, problem]));
   assert.match(drift['claude-sonnet-4-5-20250929'], /retired.*recommends `claude-sonnet-5-5`/);
-  assert.match(drift['claude-opus-4-5-20251101'], /deprecated and retires January 22, 2027/);
+  assert.equal(drift['claude-opus-4-5-20251101'], undefined, 'still served, so it stays listed');
   assert.match(drift['claude-opus-3-20240229'], /not on the model status table/);
-  assert.equal(Object.keys(drift).length, 3);
+  assert.equal(Object.keys(drift).length, 2);
 });
 
 test('a newer active model in a family is reported, an older or other-family one is not', () => {

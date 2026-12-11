@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Compares src/model.js with Anthropic's model status table and says what is out of date: a listed
-// model that is deprecated, retired or gone from the table, and a newer active model in a family
-// Flytrap names. .github/workflows/model-drift.yml runs it monthly and turns a non-empty result into
+// model that is retired or gone from the table, and a newer active model in a family Flytrap names.
+// A deprecated model is not drift: AGENTS.md keeps it listed while it is still served, so an issue
+// for it would have nothing to fix until it retires. .github/workflows/model-drift.yml runs it monthly and turns a non-empty result into
 // a claude-task issue, which the Nightly workflow picks up and fixes as a pull request.
 //
 // It reads the page's Markdown, not an API: the Models API needs an API key, and this repo only
@@ -100,8 +101,6 @@ export function findDrift(models, page) {
       findings.push({ id, problem: 'is listed in src/model.js but not on the model status table, so it is probably retired.' });
     } else if (row.state === 'Retired') {
       findings.push({ id, problem: `is retired (since ${row.retires}). Requests to it fail.${instead}` });
-    } else if (row.state === 'Deprecated') {
-      findings.push({ id, problem: `is deprecated and retires ${row.retires}.${instead}` });
     }
   }
 
@@ -138,7 +137,7 @@ ${findings.map(({ id, problem }) => `- \`${id}\` ${problem}`).join('\n')}
 To fix it, follow "A family name belongs to one model" and "An older model stays listed while it is still served" in AGENTS.md:
 
 - For a newer model, add an entry for it and move the bare family name onto it. Keep the older entry under its version name while it is still served.
-- For a retired model, remove its entry. For a deprecated one, leave it listed until it retires.
+- For a retired model, remove its entry.
 - Update the tests in \`test/model.test.js\` and any README text that names these models.
 - Use a \`feat:\` PR title, since adopters get a different model for a family name. A release is needed before adopters get it.
 

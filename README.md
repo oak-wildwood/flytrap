@@ -188,11 +188,12 @@ does two things:
 
 - **Model drift.** `scripts/model-drift.js` compares `src/model.js` with the model status table on
   Anthropic's [model deprecations page](https://platform.claude.com/docs/en/about-claude/model-deprecations).
-  When a listed model is deprecated, retired or missing from that table, or a family (`fable`,
-  `opus`, `sonnet`, `haiku`) has a newer active model, it opens an issue titled **Model list is out
+  When a listed model is retired or missing from that table, or a family (`fable`, `opus`,
+  `sonnet`, `haiku`) has a newer active model, it opens an issue titled **Model list is out
   of date** with the `claude-task` label, so the Nightly workflow opens the fix as a pull request.
   A later run rewrites that issue's text while it's open instead of opening another. If the page
-  can't be fetched or no longer has the table, the run fails rather than reporting nothing.
+  can't be fetched or no longer has the table, the run fails rather than reporting nothing. A
+  deprecated model isn't reported, since it stays listed until it retires.
   Merging the fix ships nothing to adopters until a release is cut.
 - **Keep-alive.** GitHub disables a public repository's scheduled workflows after 60 days with no
   repository activity. This enables the canary, the Nightly and itself each month, which resets

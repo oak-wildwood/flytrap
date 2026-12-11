@@ -10,6 +10,8 @@ found by a person noticing. The check reads the Markdown version of the deprecat
 than the Models API, because the API needs an API key and this repo only has
 `CLAUDE_CODE_OAUTH_TOKEN`; it is plain code, so it costs no usage. It fails when the page no longer
 has the table it reads, so a format change shows as a failed run instead of a quiet "no drift". It
+does not report a deprecated model: AGENTS.md keeps one listed while it is still served, so
+the issue would have nothing to fix until the model retires, and a retired one is reported. It
 opens an issue rather than a pull request so the fix goes through the Nightly and normal review, and
 because a model change is an adopter-visible change that needs a release (ADR 0005).
 

@@ -3,7 +3,7 @@ name: Model drift and keep-alive
 # Two monthly chores that keep Flytrap working without anyone looking. Neither spends Claude usage.
 #
 # drift: compares src/model.js with Anthropic's model status table (scripts/model-drift.js) and,
-# when a listed model is deprecated or retired or a family has a newer model, opens a claude-task
+# when a listed model is retired or a family has a newer model, opens a claude-task
 # issue. The Nightly workflow (claude-nightly.yml) picks that up and opens the fix as a pull
 # request. A release is still needed before adopters get it.
 #
@@ -56,8 +56,10 @@ jobs:
           node-version: 22
 
       # Fails when the page can't be fetched or no longer has the table it reads, rather than
-      # reporting no drift; GitHub emails about a failed scheduled run.
+      # reporting no drift; GitHub emails about a failed scheduled run. `shell: bash` is what turns
+      # on pipefail: without it the step's status is tee's, and a failed check reads as up to date.
       - name: Compare src/model.js with Anthropic's model status table
+        shell: bash
         run: node scripts/model-drift.js | tee drift.md
 
       # One open issue at a time: a later run rewrites its text instead of opening another, so
