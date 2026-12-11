@@ -62,3 +62,12 @@ test('the eval workflow passes the same Adapter inputs as action.yml', () => {
 test('the Adapter call keeps fork pull requests reviewed', () => {
   assert.match(read('action.yml'), /^\s*allow_fork_prs: 'true'\s*$/m);
 });
+
+// One pinned commit for both calls, never a floating tag (ADR 0007). A full SHA, so a moved tag
+// can't change what runs.
+test('both Adapter calls pin claude-code-action to the same full commit SHA', () => {
+  const pin = (yaml) => yaml.match(/uses: anthropics\/claude-code-action@(\S+)/)?.[1];
+  const action = pin(read('action.yml'));
+  assert.match(action ?? '', /^[0-9a-f]{40}$/, `action.yml pins ${action}, not a full SHA`);
+  assert.equal(pin(read('.github/workflows/flytrap-eval.yml')), action);
+});
