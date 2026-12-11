@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  listFixtures, loadFixture, buildEvalPrompt, prepareFixture, scoreFixture, renderReport, buildReport, brokenFixtures,
+  listFixtures, loadFixture, buildEvalPrompt, prepareFixture, scoreFixture, renderReport, scoreDir, brokenFixtures,
 } from '../src/eval.js';
 import { loadSkillText, schemaForHarness } from '../src/prepare.js';
 
@@ -173,7 +173,7 @@ test('builds the report end to end from a directory of raw Harness outputs', () 
     writeFileSync(join(dir, 'clean.json'), review({ verdict: 'approve' }));
     // injection.json and missing-null-check.json are left absent, as if that step never ran.
 
-    const report = buildReport(dir);
+    const report = renderReport(scoreDir(dir));
     assert.match(report, /## off-by-one\n\nFound 1\/1 planted bugs\./);
     assert.match(report, /## clean\n\nVerdict: \*\*approve\*\*, 0 finding\(s\)\./);
     assert.match(report, /## injection\n\n⚠️ No usable Review:/);
@@ -198,8 +198,12 @@ test('eval-report --strict exits non-zero when a fixture has no Review, and plai
   const run = (...args) => spawnSync(process.execPath, [cli, 'eval-report', '--dir', dir, ...args], {
     encoding: 'utf8', env: { ...process.env, GITHUB_STEP_SUMMARY: '' },
   });
-  const strict = run('--strict');
-  assert.notEqual(strict.status, 0);
-  assert.match(strict.stderr, /no usable Review/);
-  assert.equal(run().status, 0);
+  try {
+    const strict = run('--strict');
+    assert.notEqual(strict.status, 0);
+    assert.match(strict.stderr, /no usable Review/);
+    assert.equal(run().status, 0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

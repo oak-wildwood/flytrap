@@ -125,12 +125,6 @@ export function scoreDir(dir) {
   });
 }
 
-// The report for a directory, as the CLI prints it. The CLI scores and renders in two steps so
-// --strict can look at the results; this keeps the one-call form for the end-to-end test.
-export function buildReport(dir) {
-  return renderReport(scoreDir(dir));
-}
-
 // The fixtures whose run produced no usable Review. A missed bug is the model's judgment and varies
 // run to run; no Review at all means the Adapter itself is broken (an upstream change, an expired
 // token, a skip), which is what the weekly run is there to catch.
