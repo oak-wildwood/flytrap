@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
-  listFixtures, loadFixture, buildEvalPrompt, prepareFixture, scoreFixture, renderReport, buildReport,
+  listFixtures, loadFixture, buildEvalPrompt, prepareFixture, scoreFixture, renderReport, buildReport, brokenFixtures,
 } from '../src/eval.js';
 import { loadSkillText, schemaForHarness } from '../src/prepare.js';
 
@@ -179,4 +179,13 @@ test('builds the report end to end from a directory of raw Harness outputs', () 
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('only a fixture with no usable Review counts as broken, not one with a missed bug', () => {
+  const results = [
+    { name: 'clean', error: 'the Harness returned no structured output' },
+    { name: 'off-by-one', found: [], missed: [{ id: 'x' }], verdict: 'comment', findingCount: 0 },
+  ];
+  assert.deepEqual(brokenFixtures(results), ['clean']);
+  assert.deepEqual(brokenFixtures(results.slice(1)), []);
 });

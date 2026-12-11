@@ -30,7 +30,7 @@ test('the eval workflow calls the Adapter with the same claude_args as action.ym
   const action = claudeArgs(read('action.yml'));
   assert.ok(eval_.some((line) => line.startsWith('--tools ')), 'found the block');
   assert.deepEqual(withoutModel(eval_), withoutModel(action));
-  assert.ok(eval_.includes('--model ${{ inputs.model }}'));
+  assert.ok(eval_.includes("--model ${{ inputs.model || 'opus' }}"), 'the weekly run has no inputs, so it needs a default');
   assert.ok(action.includes('--model ${{ steps.prepare.outputs.model }}'));
 });
 
