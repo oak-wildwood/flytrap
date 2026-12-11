@@ -14,6 +14,10 @@ with write access gets to choose at all.
 The cost is one line in `src/model.js` for each new model, and bumping a family name such as
 `sonnet` when a newer model of that family is added.
 
+The workflow's `model` input is looked up in the same list, so a family name means the same model
+there as in a comment, but a value that isn't listed is passed through: the workflow author already
+controls the workflow, so there is nothing to protect it from.
+
 The eval workflow does not follow this. It takes its model from its own dispatch input, so a comment
 can't change what the eval measures.
 

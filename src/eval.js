@@ -116,14 +116,20 @@ export function renderReport(results) {
   return lines.join('\n').replace(/\n+$/, '\n');
 }
 
-// Builds the full report from a directory of `<fixture>.json` files, each holding one fixture's
-// raw structured_output. A fixture with no file is scored as producing no output.
-export function buildReport(dir) {
-  const results = listFixtures().map((name) => {
+// Scores a directory of `<fixture>.json` files, each holding one fixture's raw structured_output.
+// A fixture with no file is scored as producing no output.
+export function scoreDir(dir) {
+  return listFixtures().map((name) => {
     const fixture = loadFixture(name);
     const file = join(dir, `${name}.json`);
     const raw = existsSync(file) ? readFileSync(file, 'utf8') : undefined;
     return scoreFixture(fixture, raw);
   });
-  return renderReport(results);
+}
+
+// The fixtures whose run produced no usable Review. A missed bug is the model's judgment and varies
+// run to run; no Review at all means the Adapter itself is broken (an upstream change, an expired
+// token, a skip), which is what the scheduled run is there to catch.
+export function brokenFixtures(results) {
+  return results.filter((result) => result.error).map((result) => result.name);
 }

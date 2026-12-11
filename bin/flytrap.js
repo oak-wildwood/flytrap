@@ -8,7 +8,7 @@ import { writeOutputs } from '../src/outputs.js';
 import { parseMaxDiffSize, prepare } from '../src/prepare.js';
 import { checkRun, planReview, postReview } from '../src/post-review.js';
 import { swapReaction } from '../src/react.js';
-import { buildReport, listFixtures, prepareFixture } from '../src/eval.js';
+import { listFixtures, prepareFixture, scoreDir, renderReport, brokenFixtures } from '../src/eval.js';
 
 const USAGE = `Usage:
   flytrap prepare
@@ -28,9 +28,10 @@ const USAGE = `Usage:
       Prints the Rubric eval set's fixture names as a JSON array.
   flytrap eval-prepare --fixture <name>
       Writes one eval fixture's prompt and findings schema to $GITHUB_OUTPUT (stdout when unset).
-  flytrap eval-report --dir <path>
+  flytrap eval-report --dir <path> [--strict]
       Reads each fixture's raw Harness output from <path>/<fixture>.json and prints the eval
-      report (also appended to $GITHUB_STEP_SUMMARY when set).`;
+      report (also appended to $GITHUB_STEP_SUMMARY when set). --strict fails when any fixture
+      produced no usable Review.`;
 
 const commands = {
   async prepare() {
@@ -125,11 +126,16 @@ const commands = {
   },
 
   async 'eval-report'(argv) {
-    const { values } = parseArgs({ args: argv, options: { dir: { type: 'string' } } });
+    const { values } = parseArgs({ args: argv, options: { dir: { type: 'string' }, strict: { type: 'boolean' } } });
     if (!values.dir) throw new Error('--dir <path> is required');
-    const report = buildReport(values.dir);
+    const results = scoreDir(values.dir);
+    const report = renderReport(results);
     console.log(report);
     stepSummary(report);
+    const broken = brokenFixtures(results);
+    if (values.strict && broken.length) {
+      throw new Error(`no usable Review for ${broken.join(', ')}; the Adapter may be broken, see the report above`);
+    }
   },
 };
 

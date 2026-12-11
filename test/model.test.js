@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MODELS, parseModelOverride } from '../src/model.js';
+import { MODELS, parseModelOverride, resolveModel } from '../src/model.js';
 
 const model = (body) => parseModelOverride(body)?.model;
 
@@ -37,9 +37,23 @@ test('accepts a family name, a version, and the full model ID', () => {
   assert.equal(model('@flytrap use sonnet'), 'claude-sonnet-5-5');
   assert.equal(model('@flytrap use sonnet5.5'), 'claude-sonnet-5-5');
   assert.equal(model('@flytrap use opus'), 'claude-opus-5-5');
+  assert.equal(model('@flytrap use fable'), 'claude-fable-5-2');
   assert.equal(model('@flytrap use fable5.1'), 'claude-fable-5-1');
-  assert.equal(model('@flytrap use haiku'), 'claude-haiku-4-5-20251001');
+  assert.equal(model('@flytrap use haiku'), 'claude-haiku-5-5');
+  assert.equal(model('@flytrap use haiku 4.5'), 'claude-haiku-4-5-20251001');
   assert.equal(model('@flytrap use claude-haiku-4-5-20251001'), 'claude-haiku-4-5-20251001');
+});
+
+test('each family name belongs to exactly one model', () => {
+  const names = Object.values(MODELS).flat().map((name) => name.toLowerCase().replace(/[^a-z0-9]/g, ''));
+  assert.equal(new Set(names).size, names.length, 'a name listed twice would silently pick the later model');
+  for (const family of ['fable', 'opus', 'sonnet', 'haiku']) assert.ok(names.includes(family), family);
+});
+
+test('the workflow model input resolves through the same list, and passes anything else through', () => {
+  assert.equal(resolveModel('opus'), 'claude-opus-5-5');
+  assert.equal(resolveModel('Haiku 5.5'), 'claude-haiku-5-5');
+  assert.equal(resolveModel('claude-opus-5'), 'claude-opus-5', 'the workflow author may name an unlisted model');
 });
 
 test('spelling, case, spacing and punctuation do not matter', () => {
@@ -76,5 +90,5 @@ test('text that is not a model name never becomes one', () => {
 });
 
 test('the first mention with a model wins', () => {
-  assert.equal(model('@flytrap use haiku\n@flytrap use opus'), 'claude-haiku-4-5-20251001');
+  assert.equal(model('@flytrap use haiku\n@flytrap use opus'), 'claude-haiku-5-5');
 });

@@ -1,61 +1,57 @@
-<!--
-  Starter AGENTS.md, written by gh-repo-init.
-
-  This file is a skeleton, not a finished document. Fill it in or delete it —
-  a half-filled AGENTS.md is worse than none, because an agent will read the
-  prompts below as though they were facts about your project.
-
-  The test for every line you add: could a fresh session work this out by
-  reading the code? If yes, cut it. `ls` already lists the directories and the
-  package manifest already lists the stack, and both cost context every single
-  session they sit here.
-
-  What earns its place is what the code cannot say: what this project is for,
-  what breaks quietly, and what must never happen.
--->
-
 # Agent instructions
 
 Instructions for AI coding agents working in this repository. Humans should read the README.
 
 ## What this project is, and why it constrains you
 
-<!--
-  One short paragraph. Not the elevator pitch — the thing an agent would
-  misjudge from the source alone.
+Read from the source this looks like a small CLI with a workflow that reviews this repo's own pull
+requests. It is a published GitHub Action: other repositories run `oak-wildwood/flytrap@v1` in
+their own workflows, with their own secrets, and get whatever the `v1` tag points at. So the inputs
+in `action.yml`, the model names in `src/model.js`, the `@flytrap` comment syntax and what a Review
+looks like are a public interface. Changing one changes other people's workflows at the next
+release, without them editing anything.
 
-  Useful shape: "Read from the source this looks like X. It isn't, because Y."
-  If nothing about this project is surprising, delete this section rather than
-  padding it.
--->
+When a change alters what an adopter sees or pays for (an input, a default, which model a name
+means, when a Review runs or fails), say so in the README section that covers it, in terms of what
+they have to do, if anything. The PR title is all that reaches the release notes.
 
 ## Hard rules
 
-<!--
-  Prohibitions with consequences behind them: data that must never be
-  fabricated, systems that must never be called from tests, files that are
-  generated and must never be hand-edited.
-
-  State the consequence, not just the rule. "Never edit src/generated/" is a
-  rule an agent may weigh against the task in front of it. "Never edit
-  src/generated/ — the next build overwrites it and the change is silently
-  lost" is a rule it can reason about, and reasoning survives situations you
-  didn't anticipate.
-
-  If you have none of these, delete the section. An empty ruleset is honest;
-  an invented one dilutes the rules you add later.
--->
+- Never give the model a tool beyond `Read`, `Glob` and `Grep`, and never move the permission check
+  in `flytrap prepare` later or loosen it. A Review runs with the adopter's secrets on pull requests
+  that anyone can open, fork PRs included, and the diff is written by the PR's author. Those two
+  things are the whole reason that is safe (ADRs 0003 and 0004).
+- Never remove or rename an input in `action.yml`, or change what an existing value means, in a 1.x
+  release. Adopters' workflow files name those inputs, and GitHub only warns about an unknown one,
+  so their setting is dropped without an error. Add a new input beside the old one, or save it for
+  a major version. The one exception is a model family name (`sonnet`, `opus`, `fable`, `haiku`):
+  it means the newest listed model of that family and is meant to move when one is added
+  (ADR 0005).
 
 ## Invariants that are easy to break by accident
 
-<!--
-  The things a plausible-looking edit breaks quietly — where the code compiles,
-  the tests pass, and something is now subtly wrong.
-
-  These are usually the hardest-won knowledge in a codebase and the least
-  visible in it. Ordering assumptions, identifiers that are permanent because
-  something stored them, caches that must be invalidated together.
--->
+- **A family name belongs to one model.** In `src/model.js`, `sonnet`, `opus`, `fable` and `haiku`
+  each sit on exactly one entry, the newest of that family. When adding a model, move the family
+  name to the new entry rather than copying it: a name listed twice resolves to whichever entry
+  comes last.
+- **An older model stays listed while it is still served.** Adopters pin versions such as
+  `haiku4.5` in comments and in habit. Deleting the entry turns their request into a "can't run"
+  comment. Take one out when Anthropic retires the model, not when a newer one arrives.
+- **`claude-code-action` is pinned to one commit, in two places.** `action.yml` and
+  `.github/workflows/flytrap-eval.yml` name the same SHA, with the release tag in a comment, and a
+  test fails if they differ. Never go back to a floating tag such as `@v1`: its 1.0.288 release
+  stopped fork Reviews for every adopter with no change here (ADRs 0006 and 0007). Dependabot opens
+  the bump PRs. Read the release notes in each one before merging: when the action declines to
+  run, its step is still green and `structured_output` is empty, which only shows up as "no
+  structured output" from `flytrap post-review`.
+- **The two Adapter calls move together.** `action.yml` and `.github/workflows/flytrap-eval.yml`
+  make the same `claude-code-action` call. A test compares them, but only their `with:` keys and
+  `claude_args`; a new step around one of them is not compared.
+- **The canary's model depends on its cron strings.** `.github/workflows/flytrap-eval.yml` picks
+  `haiku` when `github.event.schedule` equals the 15th's cron line, and `opus` otherwise, so
+  editing that cron line without editing the comparison silently runs every scheduled eval on
+  `opus`. Change them together; `test/eval-workflow.test.js` fails if a compared string isn't one
+  of the cron lines (ADR 0008).
 
 ## Working in this repo
 
@@ -64,11 +60,6 @@ Instructions for AI coding agents working in this repository. Humans should read
 Write American English everywhere: code, comments, docs, commit messages, PR text, and the
 Reviews Flytrap posts. That means behavior, authorization, optimize, judgment and defense, not
 behaviour, authorisation, optimise, judgement or defence.
-
-<!--
-  Non-obvious workflow only. Skip anything already in the package manifest's
-  scripts or in a standard invocation for your tooling.
--->
 
 ### PR titles become commit messages
 

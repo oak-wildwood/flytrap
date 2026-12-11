@@ -1,0 +1,18 @@
+# Keeps the actions Flytrap calls current. Most important is anthropics/claude-code-action, which
+# action.yml pins to an exact commit (ADR 0007): a bump arrives here as a pull request with its
+# release notes, instead of changing every adopter's Reviews with no warning.
+#
+# "/" covers both action.yml at the root, which is what adopters run, and .github/workflows.
+# A merged bump reaches adopters only when a release is cut (README, "Releasing").
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # PR titles become commit subjects here, and the PR title check wants "chore: bump ...". It
+    # also caps titles at 66 characters: a claude-code-action bump comes out at 65
+    # ("chore: bump anthropics/claude-code-action from 1.0.296 to 1.0.300"), so a longer version
+    # string means retitling that PR by hand.
+    commit-message:
+      prefix: chore

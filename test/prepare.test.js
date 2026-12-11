@@ -63,9 +63,11 @@ const withBody = (body) => {
 
 test('uses the workflow default model when the comment names none', async () => {
   const result = await prepare({ event: event(), api: fakeApi({ permission: 'write' }) });
-  assert.equal(result.outputs.model, 'opus');
+  assert.equal(result.outputs.model, 'claude-opus-5-5');
   const custom = await prepare({ event: event(), api: fakeApi({ permission: 'write' }), defaultModel: 'sonnet' });
-  assert.equal(custom.outputs.model, 'sonnet');
+  assert.equal(custom.outputs.model, 'claude-sonnet-5-5');
+  const unlisted = await prepare({ event: event(), api: fakeApi({ permission: 'write' }), defaultModel: 'claude-opus-5' });
+  assert.equal(unlisted.outputs.model, 'claude-opus-5');
 });
 
 test('@flytrap use <name> picks the model, as a listed model ID', async () => {

@@ -30,7 +30,10 @@ test('the eval workflow calls the Adapter with the same claude_args as action.ym
   const action = claudeArgs(read('action.yml'));
   assert.ok(eval_.some((line) => line.startsWith('--tools ')), 'found the block');
   assert.deepEqual(withoutModel(eval_), withoutModel(action));
-  assert.ok(eval_.includes('--model ${{ inputs.model }}'));
+  assert.ok(
+    eval_.includes("--model ${{ inputs.model || (github.event.schedule == '17 14 15 * *' && 'haiku') || 'opus' }}"),
+    'a scheduled run has no inputs: haiku on the 15th, opus otherwise',
+  );
   assert.ok(action.includes('--model ${{ steps.prepare.outputs.model }}'));
 });
 
@@ -55,4 +58,30 @@ test('the eval workflow passes the same Adapter inputs as action.yml', () => {
   const expected = adapterInputs(read('action.yml')).filter((key) => key !== 'anthropic_api_key');
   assert.deepEqual(adapterInputs(read('.github/workflows/flytrap-eval.yml')), expected);
   assert.ok(expected.includes('github_token'), 'without it claude-code-action wants an OIDC token');
+});
+
+// Without it claude-code-action skips fork pull requests with a green step and no structured
+// output, and nothing else here would fail (ADR 0006).
+test('the Adapter call keeps fork pull requests reviewed', () => {
+  assert.match(read('action.yml'), /^\s*allow_fork_prs: 'true'\s*$/m);
+});
+
+// The model step compares github.event.schedule against a cron string, so a cron line edited on its
+// own would silently move every scheduled run to opus (ADR 0008).
+test('every schedule the eval workflow compares against is one of its cron lines', () => {
+  const yaml = read('.github/workflows/flytrap-eval.yml');
+  const crons = [...yaml.matchAll(/^\s*- cron: '([^']+)'/gm)].map((m) => m[1]);
+  const compared = [...yaml.matchAll(/github\.event\.schedule == '([^']+)'/g)].map((m) => m[1]);
+  assert.ok(crons.length >= 2, 'expected separate cron lines for the opus and haiku runs');
+  assert.ok(compared.length > 0, 'the model step should pick haiku by schedule');
+  for (const schedule of compared) assert.ok(crons.includes(schedule), `${schedule} is not a cron line`);
+});
+
+// One pinned commit for both calls, never a floating tag (ADR 0007). A full SHA, so a moved tag
+// can't change what runs.
+test('both Adapter calls pin claude-code-action to the same full commit SHA', () => {
+  const pin = (yaml) => yaml.match(/uses: anthropics\/claude-code-action@(\S+)/)?.[1];
+  const action = pin(read('action.yml'));
+  assert.match(action ?? '', /^[0-9a-f]{40}$/, `action.yml pins ${action}, not a full SHA`);
+  assert.equal(pin(read('.github/workflows/flytrap-eval.yml')), action);
 });
