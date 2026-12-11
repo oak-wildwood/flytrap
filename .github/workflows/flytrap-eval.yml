@@ -14,11 +14,16 @@ name: Flytrap Rubric eval
 #
 # Twice a month rather than weekly to keep it small on a Pro plan: four short Reviews per run, on
 # the same CLAUDE_CODE_OAUTH_TOKEN and usage limits as everything else. GitHub cron has no "every
-# two weeks", so it runs on the 1st and 15th.
+# two weeks", so it runs on the 1st and 15th. The 1st runs on opus, the model Reviews default to,
+# so once a month the report is also a real Rubric measurement. The 15th runs on haiku: it checks
+# the same action, token, tools and output path for much less usage, but its found/missed numbers
+# say little about opus Reviews. A manual run defaults to opus.
 
 on:
   schedule:
-    - cron: '17 14 1,15 * *' # the 1st and 15th, 14:17 UTC
+    # Each line on its own so the model step can tell them apart (github.event.schedule).
+    - cron: '17 14 1 * *' # the 1st, 14:17 UTC: opus
+    - cron: '17 14 15 * *' # the 15th, 14:17 UTC: haiku
   workflow_dispatch:
     inputs:
       model:
@@ -81,7 +86,7 @@ jobs:
           allow_fork_prs: 'true'
           prompt: ${{ steps.prepare.outputs.prompt }}
           claude_args: |
-            --model ${{ inputs.model || 'opus' }}
+            --model ${{ inputs.model || (github.event.schedule == '17 14 15 * *' && 'haiku') || 'opus' }}
             --tools Read,Glob,Grep
             --allowedTools Read,Glob,Grep
             --json-schema '${{ steps.prepare.outputs.json_schema }}'
@@ -133,14 +138,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          MODEL: ${{ (github.event.schedule == '17 14 15 * *' && 'haiku') || 'opus' }}
         run: |
           title='Scheduled eval: a fixture got no usable Review'
-          body="The scheduled Rubric eval run got no usable Review for at least one fixture: $RUN_URL
+          body="The scheduled Rubric eval run on $MODEL got no usable Review for at least one fixture: $RUN_URL
 
-          That usually means the Adapter broke, not the Rubric: a claude-code-action change, a retired model, or an expired CLAUDE_CODE_OAUTH_TOKEN. The \"Review with Claude\" step's log for the failing fixture says which. Reviews on pull requests are probably failing the same way."
+          That usually means the Adapter broke, not the Rubric: a claude-code-action change, a retired model, or an expired CLAUDE_CODE_OAUTH_TOKEN. The \"Review with Claude\" step's log for the failing fixture says which. Reviews on pull requests are probably failing the same way. If only haiku runs fail, check the opus run on the 1st before assuming Reviews are broken."
           existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
           if [ -n "$existing" ]; then
-            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body "Failed again: $RUN_URL"
+            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body "Failed again on $MODEL: $RUN_URL"
           else
             gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
           fi

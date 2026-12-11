@@ -136,15 +136,15 @@ The model never writes to GitHub; see [`docs/adr`](docs/adr) for why.
 ## Evaluating the Rubric
 
 [`test/evals/fixtures`](test/evals/fixtures) holds a small, fixed eval set: three diffs with a
-planted bug each (an off-by-one, a command injection, a missing null check) and one clean diff,
-each with its expected Findings written down. Run **Flytrap Rubric eval** by hand from the Actions
-tab ([`.github/workflows/flytrap-eval.yml`](.github/workflows/flytrap-eval.yml)) to put the set
-through the real Claude Adapter; the report shows which planted bugs each diff's Review found or
-missed, plus the clean diff's Verdict and Finding count. It costs usage on every run, so it never
-runs on a pull request. It also runs on the 1st and 15th of each month, on `opus`, as a canary: if any fixture gets no
-usable Review at all, which points at the Adapter rather than the Rubric, the run fails and opens
-an issue. It uses this repo's own fixtures and CLI, so it's for flytrap and its forks,
-not something to copy into another repo.
+planted bug each (an off-by-one, a command injection, a missing null check) and one clean diff, each
+with its expected Findings written down. Run **Flytrap Rubric eval** by hand from the Actions tab
+([`.github/workflows/flytrap-eval.yml`](.github/workflows/flytrap-eval.yml)) to put the set through
+the real Claude Adapter; the report shows which planted bugs each diff's Review found or missed,
+plus the clean diff's Verdict and Finding count. It costs usage on every run, so it never runs on a
+pull request. It also runs on the 1st (on `opus`) and the 15th (on the cheaper `haiku`) of each
+month as a canary: if any fixture gets no usable Review at all, which points at the Adapter rather
+than the Rubric, the run fails and opens an issue. It uses this repo's own fixtures and CLI, so it's
+for flytrap and its forks, not something to copy into another repo.
 
 ## Releasing
 
