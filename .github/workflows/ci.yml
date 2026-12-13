@@ -5,15 +5,28 @@ name: CI
 # backed evals stay in flytrap-eval.yml, since they need a token and cost money.
 on:
   pull_request:
+    paths-ignore:
+      - 'README.md'
+      - 'docs/**'
   push:
     branches: [main]
+    paths-ignore:
+      - 'README.md'
+      - 'docs/**'
 
 permissions:
   contents: read
 
+# A newer push to the same PR cancels the run still going, so a burst of
+# pushes costs one run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
